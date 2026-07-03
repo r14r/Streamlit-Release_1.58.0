@@ -1,5 +1,7 @@
 # Streamlit 1.58.0 Feature Demo
 
+![Streamlit 1.58.0 Feature Demo repository preview](assets/github-repository-preview.png)
+
 A compact Streamlit app that demonstrates the main user-facing and developer-facing additions in Streamlit `1.58.0`.
 
 Source release notes: <https://docs.streamlit.io/develop/quick-reference/release-notes>
@@ -9,7 +11,7 @@ Source release notes: <https://docs.streamlit.io/develop/quick-reference/release
 Each feature page has two tabs:
 
 1. **Feature details** — detailed explanation, use cases, and migration notes.
-2. **Sample implementation & code** — runnable example plus code snippet.
+2. **Code** — runnable example plus code snippet.
 
 Covered pages:
 

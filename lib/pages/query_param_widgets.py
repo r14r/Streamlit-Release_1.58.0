@@ -4,7 +4,7 @@ import streamlit as st
 
 st.title("Query-parameter-bound widgets + Session State")
 
-details_tab, implementation_tab = st.tabs(["Feature details", "Sample implementation & code"])
+details_tab, implementation_tab = st.tabs(["Feature details", "Code"])
 
 with details_tab:
     st.markdown(
@@ -27,21 +27,38 @@ URL-bound widgets are useful for shareable reports and reproducible dashboard st
 ### Practical notes
 
 - Use `bind="query-params"` on supported widgets.
+- Initialize Session State before creating the widget.
+- Do not assign to `st.session_state.<widget_key>` after the widget with that key has already been instantiated in the same run.
+- For programmatic updates, use callbacks such as `on_click`, because callbacks run before the next script execution creates the widget again.
 - Keep values URL-friendly and avoid binding sensitive values.
-- Use Session State for programmatic changes, then rerun when you want the URL to update immediately.
 """
     )
 
+
+def set_query_demo_state(role: str, limit: int, enabled: bool) -> None:
+    """Update widget state safely from a callback.
+
+    Streamlit does not allow modifying a widget key after the widget has been
+    instantiated in the same script run. Button callbacks are safe here because
+    they execute before the script reruns and before the selectbox/slider/toggle
+    are recreated.
+    """
+    st.session_state.qp_role = role
+    st.session_state.qp_limit = limit
+    st.session_state.qp_enabled = enabled
+
+
 with implementation_tab:
     st.markdown("### Runnable URL synchronization demo")
-    st.write("Change the controls, then use the buttons to update the same values programmatically. Watch the URL query parameters.")
+    st.write(
+        "Change the controls, then use the buttons to update the same values "
+        "programmatically. Watch the URL query parameters."
+    )
 
-    if "qp_role" not in st.session_state:
-        st.session_state.qp_role = "Developer"
-    if "qp_limit" not in st.session_state:
-        st.session_state.qp_limit = 25
-    if "qp_enabled" not in st.session_state:
-        st.session_state.qp_enabled = True
+    # Initialize defaults before creating the widgets.
+    st.session_state.setdefault("qp_role", "Developer")
+    st.session_state.setdefault("qp_limit", 25)
+    st.session_state.setdefault("qp_enabled", True)
 
     cols = st.columns(3)
     with cols[0]:
@@ -60,27 +77,33 @@ with implementation_tab:
 
     left, right = st.columns(2)
     with left:
-        if st.button("Programmatically set Architect / 50 / True"):
-            st.session_state.qp_role = "Architect"
-            st.session_state.qp_limit = 50
-            st.session_state.qp_enabled = True
-            st.rerun()
+        st.button(
+            "Programmatically set Architect / 50 / True",
+            on_click=set_query_demo_state,
+            args=("Architect", 50, True),
+        )
     with right:
-        if st.button("Programmatically set Product Owner / 10 / False"):
-            st.session_state.qp_role = "Product Owner"
-            st.session_state.qp_limit = 10
-            st.session_state.qp_enabled = False
-            st.rerun()
+        st.button(
+            "Programmatically set Product Owner / 10 / False",
+            on_click=set_query_demo_state,
+            args=("Product Owner", 10, False),
+        )
 
     st.subheader("Current query params")
     st.json(dict(st.query_params))
 
-    st.markdown("### Minimal implementation")
+    st.markdown("### Correct implementation pattern")
     st.code(
-        """import streamlit as st
+        '''import streamlit as st
 
-if "role" not in st.session_state:
-    st.session_state.role = "Developer"
+
+def set_role(role: str) -> None:
+    # Safe: this callback runs before the script reruns and recreates the widget.
+    st.session_state.role = role
+
+
+# Safe: initialize state before widget creation.
+st.session_state.setdefault("role", "Developer")
 
 st.selectbox(
     "Role",
@@ -89,8 +112,19 @@ st.selectbox(
     bind="query-params",
 )
 
+st.button("Set Architect", on_click=set_role, args=("Architect",))''',
+        language="python",
+    )
+
+    st.markdown("### Anti-pattern that causes the error")
+    st.code(
+        '''import streamlit as st
+
+st.selectbox("Role", ["Developer", "Architect"], key="role", bind="query-params")
+
 if st.button("Set Architect"):
+    # Error: the widget with key="role" already exists in this run.
     st.session_state.role = "Architect"
-    st.rerun()""",
+    st.rerun()''',
         language="python",
     )

@@ -5,7 +5,7 @@ import streamlit as st
 st.title("Streamlit 1.58.0 feature demo")
 st.caption("Release date: May 28, 2026")
 
-details_tab, implementation_tab = st.tabs(["Feature details", "Sample implementation & code"])
+details_tab, implementation_tab = st.tabs(["Feature details", "Code"])
 
 with details_tab:
     st.markdown(
@@ -13,7 +13,7 @@ with details_tab:
 This app demonstrates the main user-facing and developer-facing additions in Streamlit **1.58.0**. Each feature page follows the same layout:
 
 1. **Feature details** — what changed, when to use it, and migration notes.
-2. **Sample implementation & code** — a runnable demo plus the relevant source snippet.
+2. **Code** — a runnable demo plus the relevant source snippet.
 
 ### Covered release-note items
 

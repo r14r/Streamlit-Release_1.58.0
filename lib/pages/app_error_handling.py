@@ -4,7 +4,7 @@ import streamlit as st
 
 st.title("`st.App` custom script error handling")
 
-details_tab, implementation_tab = st.tabs(["Feature details", "Sample implementation & code"])
+details_tab, implementation_tab = st.tabs(["Feature details", "Code"])
 
 with details_tab:
     st.markdown(

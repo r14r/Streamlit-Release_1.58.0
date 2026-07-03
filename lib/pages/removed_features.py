@@ -6,7 +6,7 @@ import streamlit as st
 
 st.title("Removed / breaking changes")
 
-details_tab, implementation_tab = st.tabs(["Feature details", "Sample implementation & code"])
+details_tab, implementation_tab = st.tabs(["Feature details", "Code"])
 
 with details_tab:
     st.markdown(
